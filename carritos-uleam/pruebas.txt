@@ -1,0 +1,44 @@
+Módulo 1 completo. Estructura generada:
+
+cmd/api/main.go              ← Wiring, flags, migraciones, seed, arranque
+internal/
+├── dominio/
+│   ├── carrito.go            ← Modelo Carrito + validación + CarritoRepository
+│   └── horario.go            ← Modelo Horario + CarritoHorarioRel + repositorios
+├── storage/
+│   ├── almacen.go            ← Interface Almacen compuesta + ErrNotFound/ErrConflict
+│   ├── sqlite.go             ← Adaptador SQLite (PRAGMA FK+WAL, CHECK constraints, JOINs)
+│   └── memoria.go            ← Adaptador en memoria (sync.RWMutex, maps, auto-increment)
+├── handlers/
+│   ├── respond.go            ← RespondJSON / RespondError
+│   ├── carrito.go            ← CRUD Carrito + asignar/desasignar horarios
+│   ├── horario.go            ← CRUD Horario + listar carritos asociados
+│   └── server.go             ← Chi router con rutas /api/v1/...
+└── middleware/
+    └── middleware.go          ← Configuración CORS (go-chi/cors)
+
+Principios aplicados:
+- Inversión de dependencias: Handlers reciben storage.Almacen (interfaz), nunca SQLite directo
+- Inyección de dependencias: NewServer(almacen storage.Almacen) 
+- Patrón Strategy: --mem flag para alternar entre SQLite y memoria en main.go
+- Concurrencia: sync.RWMutex en memoria.go protege todas las operaciones
+- SQLite robusto: PRAGMA foreign_keys=ON, journal_mode=WAL, CHECK constraints, ON DELETE CASCADE
+- RESTful: Endpoints bajo /api/v1/, códigos HTTP estándar (200, 201, 204, 400, 404, 409, 500)
+
+Para ejecutar:
+# Con SQLite (default)
+go run cmd/api/main.go
+# Con almacenamiento en memoria
+go run cmd/api/main.go --mem
+
+# Puerto personalizado
+go run cmd/api/main.go --addr=:3000
+
+Endpoints disponibles:
+- GET/POST /api/v1/carritos
+- GET/PUT/DELETE /api/v1/carritos/{numero}
+- GET/POST /api/v1/carritos/{numero}/horarios
+- DELETE /api/v1/carritos/{numero}/horarios/{idHorario}
+- GET/POST /api/v1/horarios
+- GET/PUT/DELETE /api/v1/horarios/{id}
+- GET /api/v1/horarios/{id}/carritos

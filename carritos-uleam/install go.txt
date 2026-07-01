@@ -1,0 +1,11 @@
+# 1. Inicializa el módulo de Go (reemplaza 'uleam-transporte' por el nombre que quieras)
+go mod init uleam-transporte
+
+# 2. Instala el enrutador HTTP Chi (y sus subpaquetes de middlewares)
+go get github.com/go-chi/chi/v5
+go get github.com/go-chi/cors
+
+# 3. Instala el Driver de SQLite (Elige UNA de las siguientes dos opciones)
+
+# Opción A: Driver nativo oficial (Recomendado - No requiere CGO, compila más rápido)
+go get github.com/ncruces/go-sqlite3
